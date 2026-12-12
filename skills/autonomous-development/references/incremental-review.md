@@ -29,26 +29,10 @@ project or user requires one.
    behavior against independent inventories or semantics-preserving variants
    when available. Inspect shared analysis and consolidate inconsistent copies
    when the defect crosses them. A broad rewrite is not required.
-4. When related findings recur across repair rounds or expose interacting
-   lifecycle or deadline behavior, collect adjacent findings before another
-   narrow repair. Derive a finite behavior matrix from the approved contract
-   and actual callers. Map reachable caller/state combinations and observable
-   outcomes, including failure, interruption, retry, cleanup, reporting, and
-   ownership paths. For timing changes, cover fresh, resumed, legacy, expired,
-   and unknown state where reachable, plus delays during persistence,
-   acknowledgement, cleanup or report handoff, and reporting. Within one
-   attempt, a persisted absolute deadline cannot move later because a caller
-   reconstructs it from sampled remaining time. An explicitly authorized new
-   attempt may receive a new deadline under the approved contract. Test each
-   distinct reachable behavior with assertions that distinguish nearby
-   outcomes. Reuse a small helper when it clarifies the contract; do not add a
-   generic test framework or require a module rewrite. Keep this step
-   conditional on recurring related findings or interacting transitions.
-   Keep the lifecycle or interface contract stable, then test reachable state
-   and failure combinations together at the public boundary before another
-   isolated repair. Suggest a meaningful test or lint check for recurring
-   mechanical mistakes when it will prevent recurrence; do not add machinery
-   for a one-off finding.
+4. Apply the [related-defect procedure](#related-defect-procedure) when its
+   recurrence or transition trigger fires. It requires adjacent counterexamples
+   before the next narrow patch, without changing the approved contract or
+   adding a repair grant.
 5. Read the consuming repository's scripts, dependency scope, and documented
    allowances. Run affected-package checks and affected dependents, including
    required type, configuration, format, lint, and build checks where the
@@ -67,6 +51,72 @@ owning boundary. In a consuming application, examples include deriving all
 ownership fields from one resolved object, enforcing identifier bounds at the
 parser, and proving staged source contains only owned paths. Keep those tests
 with the consuming implementation. This skill repo keeps the reusable guidance.
+
+## Related-defect procedure
+
+Keep the first isolated fix small. Group findings by the invariant or behavior
+they violate and by the transition they share, not by reviewer ID, file name,
+branch, or handoff. A renamed path or a fresh comment ID does not start a new
+round. Count one round when a related repair is made; duplicate comments about
+the same defect count once. Keep unrelated findings separate.
+
+Before each related repair, count completed repair rounds for that invariant
+or transition. Collect adjacent counterexamples before the second related
+repair begins, or before any repair that touches interacting lifecycle or
+deadline transitions. Before the third related repair begins, reassess the
+shared enforcement point. Make the structural correction when it fits the
+approved scope. Otherwise record the concrete reason the local fix is safer
+or the owning boundary cannot be changed. These triggers never cap necessary
+repairs, change scope, waive a reviewer, escalate a model, or require a new
+grant. An authorized worker batches the related diagnosis, fixes, checks, and
+handoff in its current phase.
+
+Build one small, finite scenario set from the current source and reachable
+callers. Key each row to the caller or source path, the transition and state,
+the observable result, and its evidence. Include only reachable distinctions.
+Consolidate comments from the admitted review batch against that pinned source
+before editing. Merge comments only when they describe the same risk. Label
+unrelated pre-existing work, optional advice, and deferred qualification
+separately from blockers introduced by this change.
+For a credential lifecycle repair, rows might cover:
+
+| Reachable case | Observable result to distinguish |
+| --- | --- |
+| CLI, HTTP, direct controller, and recovery caller | Each reaches the same role, authorization, and ownership checks |
+| Legacy record, stale state, or competing owner | Compatibility is preserved; unauthorized or foreign ownership cannot delete current state |
+| Retry, duplicate registration, or failed registration | One owner remains; compensation removes only work created by that attempt |
+| Interruption, restart, expiry, or delay during an async step | Recovery and cleanup converge without extending an attempt's absolute deadline |
+| Cleanup, reconciliation, and negative control | Orphan state is removed; valid state and unauthorized requests remain unchanged |
+
+Use the same shape for other domains. Add roles, legacy variants, or callers
+only when they change the outcome. Do not build a Cartesian product. Test each
+behaviorally distinct row at the public or authoritative boundary, and record
+the assertion, test or trace that proves it. Name uncovered rows and why they
+could not be exercised. Reuse valid evidence only when its source, rules,
+configuration, reviewer identity, and scenario scope still match. Map changed
+or uncertain scope to fresh checks or review. For timing changes, include
+fresh, resumed, legacy, expired, and unknown state when reachable, plus delays
+during persistence, acknowledgement, cleanup, and report handoff. Within one
+attempt, reconstructing remaining time must not move a persisted absolute
+deadline later. An explicitly authorized new attempt may get a new deadline
+under the approved contract. Check races with competing owners and retries at
+the boundary where ownership or expiry changes.
+
+Return a short recurrence note in the existing worker handoff payload when the
+trigger fires: invariant or transition, related repair rounds, scenario rows
+checked, evidence references, gaps, and whether shared enforcement was
+changed or kept local with a reason. For an isolated first fix, the ordinary
+finding and validation summary is enough. Do not add a receipt schema or
+require older handoffs to contain this note.
+
+After a repair, recheck the same rows that could change and add any new
+behavioral counterexample the repair reveals. If it shares the invariant or
+transition, count its repair in the same recurrence sequence and repeat the
+procedure. If a required reviewer or test cannot run because scope, quota, or
+authorization blocks it, name the missing row and constraint. Report partial
+coverage, keep the review gate open, and resume through the existing grant and
+quota process. Do not shrink necessary coverage or skip a final gate to fit a
+limit.
 
 ## Schedule independent reviews
 
@@ -99,7 +149,10 @@ creates an unresolved objection for a reviewer, use the existing follow-up
 review contract and record that invocation separately.
 
 After any repair, apply the same scheduling rule to the affected review
-coverage. Final readiness requires every mandatory reviewer to cover the
+coverage. If the related-defect trigger fires, reviewers receive the compact
+scenario set and review the affected shared transition across reachable
+callers, including counterexamples that could falsify the claimed invariant.
+Final readiness requires every mandatory reviewer to cover the
 final head, with carry-forward only for unchanged scope whose recorded
 identities and impact evidence still match.
 
@@ -121,11 +174,16 @@ change, use the input payload defined in [the reviewer contract](../../agentic-r
 Preserve every configured reviewer and its project-selected model and
 authorization. A fresh independent reviewer is warranted when repeated related
 findings show that the implementation or test strategy missed a category.
-Give that reviewer only the pinned code for the missed category, applicable
-approved-requirement excerpts, relevant prior findings for that category, and
-a remit to find systemic gaps with concrete counterexamples. The owning
-worker keeps edits and finding disposition. Do not use this review to bypass
-reviewer configuration, quota, or phase control.
+For a risk reviewer, provide pinned code for the missed category, applicable
+code-rule excerpts, relevant prior findings for that category, and compact
+scenario rows that identify the caller, transition, and source evidence to
+inspect. Keep approved requirements and requirement-derived expected outcomes
+out of risk-review inputs. For `spec_conformance`, provide the pinned
+implementation diff, relevant prior findings for the missed category, and
+compact scenario rows, with applicable raw approved-requirement excerpts and
+expected outcomes derived from them. The owning worker keeps edits and finding
+disposition. Do not use this review to bypass reviewer configuration, quota,
+or phase control.
 
 Incremental review applies during repair rounds. After each repair, validate
 affected behavior and review changed code, affected dependencies, and carried
