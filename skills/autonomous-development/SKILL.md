@@ -198,6 +198,11 @@ handoff instead of requiring a PR or reviewer preflight before code work.
 
 ## Implement and validate
 
+When planning a PR for `implement` or `coordinated-implement`, use
+[PR grouping](references/pr-grouping.md) to choose the behavior and its
+companion changes before splitting work into commits. Keep the assigned
+scope and include the boundary decision in the existing plan or handoff.
+
 For `implement`, inspect the relevant project context and package scripts
 before changing code. Work without asking routine design questions. Complete
 one coherent slice at a time, run the repository's required checks at the

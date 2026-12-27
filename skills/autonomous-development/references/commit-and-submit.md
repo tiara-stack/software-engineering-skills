@@ -19,10 +19,10 @@ is outside the index.
 ## Commit coherent slices
 
 1. Finish one coherent feature slice and run its smallest relevant validation.
-   When the consuming workflow permits it, submit independently useful slices
-   as draft pull requests so CI and review can start before unrelated work
-   accumulates. Keep the approved task scope intact, make optional follow-up
-   work explicit, and keep defects that block existing acceptance in scope.
+   Check [the planned PR boundary](pr-grouping.md#choose-the-boundary)
+   before submitting a slice. Commit related steps separately as useful and
+   submit the group together when the consuming workflow permits it. Keep
+   defects that block acceptance in scope and record optional follow-ups.
    Follow configured stack, submission, hosted-review trigger, and quota rules.
    Do not split or redefine an approved task without the user's direction, or
    publish when the consuming project forbids it.
