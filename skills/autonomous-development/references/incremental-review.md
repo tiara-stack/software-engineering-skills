@@ -54,22 +54,29 @@ with the consuming implementation. This skill repo keeps the reusable guidance.
 
 ## Related-defect procedure
 
-Keep the first isolated fix small. Group findings by the invariant or behavior
-they violate and by the transition they share, not by reviewer ID, file name,
-branch, or handoff. A renamed path or a fresh comment ID does not start a new
-round. Count one round when a related repair is made; duplicate comments about
-the same defect count once. Keep unrelated findings separate.
+Count one round per batch of repairs to the same invariant or transition.
+Carry that count across branches, renamed findings, handoffs and
+continuations. Duplicate reports add no rounds. Keep separate counts for
+independent defects.
 
-Before each related repair, count completed repair rounds for that invariant
-or transition. Collect adjacent counterexamples before the second related
-repair begins, or before any repair that touches interacting lifecycle or
-deadline transitions. Before the third related repair begins, reassess the
-shared enforcement point. Make the structural correction when it fits the
-approved scope. Otherwise record the concrete reason the local fix is safer
-or the owning boundary cannot be changed. These triggers never cap necessary
-repairs, change scope, waive a reviewer, escalate a model, or require a new
-grant. An authorized worker batches the related diagnosis, fixes, checks, and
-handoff in its current phase.
+1. Batch confirmed actionable findings from the first review. Keep an
+   isolated fix small. If lifecycle or deadline transitions interact, map
+   adjacent counterexamples across reachable callers and states immediately,
+   before editing in any round.
+2. Before the second related repair, build or refresh the scenario set below.
+3. Before the third, reassess shared enforcement and the
+   [PR boundary](pr-grouping.md#choose-the-boundary). Correct the shared
+   rule when it fits the approved scope. Otherwise record why a local fix
+   is safer or why the owning boundary cannot change.
+4. By the fourth, freeze scope expansion. Record independent follow-ups
+   separately and continue other eligible work. Keep all required fixes,
+   open issues and supporting evidence with the original guarantee.
+5. Before the fifth and each later repair, name the unresolved in-scope
+   defect and explain why another round is necessary.
+
+These steps never cap necessary repairs, waive a gate, change models or
+require a new approval. The worker keeps the current grant for in-scope
+diagnosis, fixes, validation and handoff.
 
 Build one small, finite scenario set from the current source and reachable
 callers. Key each row to the caller or source path, the transition and state,
@@ -105,8 +112,9 @@ the boundary where ownership or expiry changes.
 Return a short recurrence note in the existing worker handoff payload when the
 trigger fires: invariant or transition, related repair rounds, scenario rows
 checked, evidence references, gaps, and whether shared enforcement was
-changed or kept local with a reason. For an isolated first fix, the ordinary
-finding and validation summary is enough. Do not add a receipt schema or
+changed or kept local with a reason. Include any boundary decision, deferred
+work and reason to continue from the steps above. For an isolated first fix,
+the ordinary finding and validation summary is enough. Do not add a receipt schema or
 require older handoffs to contain this note.
 
 After a repair, recheck the same rows that could change and add any new
